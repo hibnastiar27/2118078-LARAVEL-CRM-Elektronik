@@ -4,14 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\Jenistransaksi;
+use App\Http\Requests\StoreTransaksiRequest;
+use App\Http\Requests\UpdateTransaksiRequest;
 use App\Models\Transaksi;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
 class TransaksiController extends Controller
 {
+    public function __construct()
+    {
+        $this->authorizeResource(Transaksi::class, 'transaksi');
+    }
 
     /**
      * Display a listing of the resource.
@@ -39,17 +44,9 @@ class TransaksiController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreTransaksiRequest $request)
     {
-
-        $data['barang_id'] = $request->barang_id;
-        $data['jenistransaksi_id'] = $request->jenistransaksi_id;
-        $data['user_id'] = $request->user_id;
-
-        $data['tanggal'] = $request->tanggal;
-        $data['qty'] = $request->qty;
-        $data['trans_poin'] = $request->trans_poin;
-        Transaksi::create($data);
+        Transaksi::create($request->validated());
 
         return redirect('/transaksi')->with('success', 'Data Transaksi Berhasil Dibuat!');
     }
@@ -58,19 +55,11 @@ class TransaksiController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateTransaksiRequest $request, Transaksi $transaksi)
     {
-        $data = Transaksi::find($id);
-        $data->barang_id = $request->barang_id;
-        $data->jenistransaksi_id = $request->jenistransaksi_id;
-        $data->tanggal = $request->tanggal;
-        $data->user_id = $request->user_id;
-        $data->qty = $request->qty;
-        $data->trans_poin = $request->trans_poin;
-        $data->save();
+        $transaksi->update($request->validated());
 
         return redirect('/transaksi')->with('update', 'Data Transaksi Berhasil Diupdate!');
-        // return $request;
     }
 
     /**
